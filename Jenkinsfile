@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -11,19 +12,21 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh 'python3 -m pip install -r requirements.txt'
+                sh 'python3 -m venv venv'
+                sh 'venv/bin/pip install -r requirements.txt'
             }
         }
 
         stage('Code Quality') {
             steps {
-                sh 'flake8 app tests'
+                sh 'venv/bin/flake8 app tests'
             }
         }
 
         stage('Run Tests') {
             steps {
-                sh 'pytest -v --junitxml=reports/test-results.xml'
+                sh 'mkdir -p reports'
+                sh 'venv/bin/pytest -v --junitxml=reports/test-results.xml'
             }
         }
 
@@ -36,7 +39,7 @@ pipeline {
 
     post {
         always {
-            junit 'reports/test-results.xml'
+            junit allowEmptyResults: true, testResults: 'reports/test-results.xml'
         }
         success {
             echo 'Pipeline completed successfully!'
